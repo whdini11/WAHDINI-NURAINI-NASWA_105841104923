@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Load Balancer Simulator</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        
+        <!-- Control Panel (Left Sidebar) -->
+        <aside class="control-panel">
+            <div class="panel-header">
+                <i class="fa-solid fa-sliders"></i>
+                <h2>Control Panel</h2>
+            </div>
+
+            <!-- Algorithm Section -->
+            <section class="control-section">
+                <h3>LOAD BALANCING ALGORITHM</h3>
+                <div class="algo-toggle">
+                    <button class="algo-btn active" id="algo-rr" data-algo="rr">
+                        <i class="fa-solid fa-rotate"></i> Round Robin
+                    </button>
+                    <button class="algo-btn" id="algo-lc" data-algo="lc">
+                        <i class="fa-solid fa-network-wired"></i> Least Connection
+                    </button>
+                </div>
+                <p class="algo-desc" id="algo-desc">
+                    Distributes requests sequentially among all servers in order.
+                </p>
+            </section>
+
+            <!-- Traffic Generator Section -->
+            <section class="control-section">
+                <h3>TRAFFIC GENERATOR</h3>
+                <div class="traffic-buttons">
+                    <button class="btn btn-primary" id="btn-send-1">
+                        <i class="fa-solid fa-play"></i> Send 1 Request
+                    </button>
+                    <button class="btn btn-secondary" id="btn-send-10">
+                        <i class="fa-solid fa-forward-step"></i> Send 10 Requests
+                    </button>
+                </div>
+                
+                <div class="auto-traffic">
+                    <span>Auto Traffic Simulator (1 req/sec)</span>
+                    <label class="switch">
+                        <input type="checkbox" id="toggle-auto">
+                        <span class="slider round"></span>
+                    </label>
+                </div>
+            </section>
+
+            <!-- Delays Section -->
+            <section class="control-section">
+                <h3>SERVER RESPONSE DELAYS</h3>
+                
+                <div class="delay-control">
+                    <div class="delay-label">
+                        <span class="dot color-s1"></span> Server 1
+                    </div>
+                    <input type="range" id="delay-1" class="range-slider slider-s1" min="0" max="5000" step="100" value="0">
+                    <span class="delay-value" id="val-1">0s</span>
+                </div>
+
+                <div class="delay-control">
+                    <div class="delay-label">
+                        <span class="dot color-s2"></span> Server 2
+                    </div>
+                    <input type="range" id="delay-2" class="range-slider slider-s2" min="0" max="5000" step="100" value="0">
+                    <span class="delay-value" id="val-2">0s</span>
+                </div>
+
+                <div class="delay-control">
+                    <div class="delay-label">
+                        <span class="dot color-s3"></span> Server 3
+                    </div>
+                    <input type="range" id="delay-3" class="range-slider slider-s3" min="0" max="5000" step="100" value="0">
+                    <span class="delay-value" id="val-3">0s</span>
+                </div>
+                <p class="algo-desc mt-2">
+                    Adjust latency to see how Least Connection routes requests away from busy, slower servers, while Round Robin distributes them blindly.
+                </p>
+            </section>
+        </aside>
+
+        <!-- Main Visualization Area -->
+        <main class="visualization-panel">
+            <div class="panel-header">
+                <i class="fa-solid fa-diagram-project"></i>
+                <h2>Live Flow Visualization</h2>
+            </div>
+            
+            <div class="canvas-container">
+                <!-- Node: Client -->
+                <div class="node-box client-node">
+                    <i class="fa-solid fa-laptop"></i>
+                    <span>Clients</span>
+                </div>
+
+                <!-- Lines to LB -->
+                <div class="path-line client-to-lb"></div>
+
+                <!-- Node: Load Balancer -->
+                <div class="node-box lb-node">
+                    <i class="fa-solid fa-sitemap"></i>
+                    <span>Load Balancer</span>
+                    <div class="lb-badge" id="lb-badge-algo">ROUND ROBIN</div>
+                </div>
+
+                <!-- Lines to Servers -->
+                <div class="path-line lb-to-s1"></div>
+                <div class="path-line lb-to-s2"></div>
+                <div class="path-line lb-to-s3"></div>
+
+                <!-- Servers Stack -->
+                <div class="servers-stack">
+                    <!-- Node: Server 1 -->
+                    <div class="node-box server-node border-s1" id="box-s1">
+                        <div class="server-title">
+                            <span class="status-dot"></span>
+                            Server 1
+                        </div>
+                        <div class="server-stats">
+                            <div class="stat-row"><span>Active:</span> <span id="active-1">0</span></div>
+                            <div class="stat-row"><span>Total:</span> <span id="total-1">0</span></div>
+                        </div>
+                    </div>
+
+                    <!-- Node: Server 2 -->
+                    <div class="node-box server-node border-s2" id="box-s2">
+                        <div class="server-title">
+                            <span class="status-dot"></span>
+                            Server 2
+                        </div>
+                        <div class="server-stats">
+                            <div class="stat-row"><span>Active:</span> <span id="active-2">0</span></div>
+                            <div class="stat-row"><span>Total:</span> <span id="total-2">0</span></div>
+                        </div>
+                    </div>
+
+                    <!-- Node: Server 3 -->
+                    <div class="node-box server-node border-s3" id="box-s3">
+                        <div class="server-title">
+                            <span class="status-dot"></span>
+                            Server 3
+                        </div>
+                        <div class="server-stats">
+                            <div class="stat-row"><span>Active:</span> <span id="active-3">0</span></div>
+                            <div class="stat-row"><span>Total:</span> <span id="total-3">0</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="log-console" id="log-console">
+                <div class="log-line text-system">[SYSTEM] System initialized. Ready to simulate.</div>
+            </div>
+        </main>
+    </div>
+    
+    <script src="app.js"></script>
+</body>
+</html>

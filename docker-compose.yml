@@ -1,0 +1,47 @@
+version: '3.8'
+
+services:
+  backend1:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    environment:
+      - SERVER_ID=Server-1
+    networks:
+      - lb-network
+
+  backend2:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    environment:
+      - SERVER_ID=Server-2
+    networks:
+      - lb-network
+
+  backend3:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    environment:
+      - SERVER_ID=Server-3
+    networks:
+      - lb-network
+
+  loadbalancer:
+    image: nginx:alpine
+    ports:
+      - "8888:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./frontend:/usr/share/nginx/html:ro
+    depends_on:
+      - backend1
+      - backend2
+      - backend3
+    networks:
+      - lb-network
+
+networks:
+  lb-network:
+    driver: bridge
